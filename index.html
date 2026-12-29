@@ -72,34 +72,36 @@ header {
   border-bottom: 1.5px solid rgba(233, 196, 106, 0.45);
 }
 .hd {
-  max-width: 1220px;
+  max-width: 1360px;
   margin: 0 auto;
-  padding: 10px 18px;
+  padding: 10px 14px;
   display: flex;
   align-items: center;
-  gap: 12px;
-  justify-content: space-between;
+  gap: 10px;
 }
 .brand {
   color: var(--pollen-light);
   text-decoration: none;
-  font-size: 19px;
+  font-size: 18px;
   white-space: nowrap;
-  letter-spacing: 0.8px;
+  letter-spacing: 0.6px;
+  flex-shrink: 0;
 }
 nav {
   display: flex;
-  gap: 5px;
+  gap: 3px;
   overflow-x: auto;
   scrollbar-width: none;
+  flex: 1 1 auto;
+  min-width: 0;
 }
 nav::-webkit-scrollbar { display: none; }
 nav a {
   color: var(--onsoft);
   text-decoration: none;
-  padding: 6px 11px;
+  padding: 5px 9px;
   border-radius: 999px;
-  font-size: 14.5px;
+  font-size: 14px;
   font-weight: 700;
   white-space: nowrap;
   transition: background .2s, color .2s;
@@ -108,15 +110,15 @@ nav a:hover, nav a[aria-current="true"] {
   color: var(--pond-deep);
   background: var(--pollen-light);
 }
-.hd-ctl { display: flex; gap: 7px; flex-shrink: 0; }
+.hd-ctl { display: flex; gap: 6px; flex-shrink: 0; margin-left: auto; }
 .pill-btn {
   border: 1.5px solid var(--pollen);
   background: var(--pollen-light);
   color: var(--pond-deep);
   font-family: var(--round);
   font-weight: 800;
-  font-size: 13px;
-  padding: 6px 11px;
+  font-size: 12.8px;
+  padding: 5px 10px;
   border-radius: 999px;
   cursor: pointer;
   white-space: nowrap;
@@ -1420,9 +1422,9 @@ footer {
       <a href="#practice">家長練習</a>
     </nav>
     <div class="hd-ctl">
-      <button class="pill-btn" id="btnSound" aria-pressed="true" title="切換紙張翻頁與水波聲">翻頁聲 開</button>
-      <button class="pill-btn" id="btnSpeak" aria-pressed="false" title="切換語音朗讀">朗讀 關</button>
-      <button class="pill-btn" id="btnPond" aria-pressed="false" title="切換明顯水光流動與德布西《月光》背景鋼琴音樂">♫ 水光流動・月光</button>
+      <button class="pill-btn" id="btnSound" aria-pressed="true" title="切換紙張翻頁音效">翻頁音</button>
+      <button class="pill-btn" id="btnSpeak" aria-pressed="false" title="切換語音朗讀">朗讀</button>
+      <button class="pill-btn" id="btnPond" aria-pressed="false" title="播放或暫停德布西《月光》背景音樂與池塘漣漪">♫ 月光</button>
     </div>
   </div>
 </header>
@@ -1457,7 +1459,7 @@ footer {
             歡迎來到・莫內荷花情緒花園
           </div>
           <div style="font-size:13.8px;opacity:.95;text-shadow:0 2px 8px rgba(0,0,0,.68);">
-            輕點橋下池水可盪起光影漣漪，按上方「♫ 水光流動・月光」聆聽德布西《月光》
+            輕點橋下池水可盪起大片漣漪，按右上方「♫ 月光」播放德布西《月光》
           </div>
           <a class="btn btn-pollen lobby-cta" href="#flipbook" id="lobbyBookBtn">📖 走上睡蓮橋・翻開書本</a>
         </div>
@@ -1767,11 +1769,18 @@ footer {
     <p style="max-width:680px;margin:0 auto 14px;font-size:15.5px;">
       「教育不是萬能，不是不能，是無限的可能！」
     </p>
-    <p style="font-size:13.5px;opacity:.82;margin:0;">
-      導讀依據：楊俐容《情緒教養，從家庭開始》（親子天下）全書目錄與 94 張內文截圖彙整・莫內睡蓮主題家長互動版
+    <p style="font-size:13.2px;opacity:.82;margin:0;">
+      導讀依據：楊俐容《情緒教養，從家庭開始》（親子天下）全書目錄與 94 張內文截圖彙整・背景音樂：Claude Debussy《Clair de lune》（Laurens Goedhart 演奏，CC BY 3.0 / Wikimedia Commons）
     </p>
   </div>
 </footer>
+
+<!-- Real Debussy Clair de Lune Audio (Public Domain / CC BY 3.0 Wikimedia Commons) -->
+<audio id="bgmAudio" loop preload="none" crossorigin="anonymous">
+  <source src="https://upload.wikimedia.org/wikipedia/commons/transcoded/b/be/Clair_de_lune_(Claude_Debussy)_Suite_bergamasque.ogg/Clair_de_lune_(Claude_Debussy)_Suite_bergamasque.ogg.mp3" type="audio/mpeg" />
+  <source src="https://upload.wikimedia.org/wikipedia/commons/b/be/Clair_de_lune_(Claude_Debussy)_Suite_bergamasque.ogg" type="audio/ogg" />
+  <source src="https://upload.wikimedia.org/wikipedia/commons/transcoded/6/67/Clair_de_Lune_by_Claude_Debussy_(1905,_piano_solo).opus/Clair_de_Lune_by_Claude_Debussy_(1905,_piano_solo).opus.mp3" type="audio/mpeg" />
+</audio>
 
 <!-- MODAL -->
 <div class="ov" id="modalOv" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
@@ -1799,217 +1808,92 @@ const BIAS_ITEMS = ["常說「你為什麼不能像哥哥／姊姊／弟弟／�
 const GAME_RING_QS = [{"q": "1. 每星期看電視、打電玩或使用電腦的時間", "opts": ["4 小時以內（A）", "4～7 小時（B）", "7 小時以上（C）"]}, {"q": "2. 使用時的自我控制能力", "opts": ["時間到會自動關掉（A）", "需要大人催促後才關掉（B）", "忍不住一直看或玩下去（C）"]}, {"q": "3. 不能使用時的通常感覺", "opts": ["沒關係，還有很多其他好玩的事（A）", "可以忍耐，但心裡一直想看或玩（B）", "無法忍耐，想方設法偷看或偷玩（C）"]}];
 
 /* =========================================================
-   1. VIVID MONET WATER-LIGHT CANVAS + LIVING DOOR PAINTING + DEBUSSY CLAIR DE LUNE
+   1. GENTLE LARGE-RIPPLE MONET POND + LIVING DOOR PAINTING + REAL DEBUSSY CLAIR DE LUNE AUDIO
    ========================================================= */
 let waterAnimOn = !window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 let moonlightMode = false;
 
-// Synthesized Impressionist Felt-Piano Debussy "Clair de Lune" (Public Domain, 1890)
+// Real Debussy "Clair de lune" Background Music Controller with Smart Narration Ducking
 const ClairDeLune = (() => {
-  let ctx = null;
-  let master = null;
-  let playing = false;
-  let timer = null;
-  let stepIdx = 0;
-
-  // MIDI note number to Hz
-  const midiHz = m => 440 * Math.pow(2, (m - 69) / 12);
-
-  // Expressive D-flat Major opening theme & dreamy moonlit arpeggios of Clair de Lune
-  // Format: [beatDurationSec, [midiNotes...], velocity]
-  const SCORE = [
-    // Phrase 1: gentle suspended F5 - Db5 opening
-    [1.35, [53, 65, 77], 0.24],
-    [1.45, [56, 61, 73], 0.22],
-    [0.52, [72], 0.17],
-    [0.52, [73], 0.18],
-    [1.30, [51, 63, 72], 0.21],
-    [1.35, [56, 61, 70], 0.20],
-    [0.52, [68], 0.16],
-    [0.52, [70], 0.17],
-    [1.30, [49, 61, 68], 0.20],
-    [1.35, [54, 61, 66], 0.19],
-    [0.50, [65], 0.16],
-    [0.50, [66], 0.17],
-    [1.25, [49, 58, 65], 0.19],
-    [1.45, [46, 58, 63], 0.18],
-    [1.60, [49, 56, 61], 0.20],
-    // Phrase 2: tender rising answer in Db major
-    [0.90, [56, 63, 68], 0.18],
-    [1.25, [53, 65, 77], 0.24],
-    [0.65, [75], 0.19],
-    [1.15, [56, 61, 73], 0.22],
-    [0.65, [72], 0.18],
-    [1.20, [54, 61, 70], 0.21],
-    [1.35, [56, 63, 68], 0.20],
-    // Phrase 3: shimmering moonlit 9/8 arpeggio water ripples
-    [0.42, [49, 61], 0.17],
-    [0.42, [56, 68], 0.16],
-    [0.42, [61, 73], 0.18],
-    [0.42, [65, 77], 0.20],
-    [0.42, [68, 73], 0.17],
-    [0.42, [65, 70], 0.16],
-    [0.42, [46, 58], 0.17],
-    [0.42, [53, 65], 0.16],
-    [0.42, [58, 70], 0.18],
-    [0.42, [61, 73], 0.20],
-    [0.42, [65, 70], 0.17],
-    [0.42, [61, 68], 0.16],
-    [0.42, [44, 56], 0.17],
-    [0.42, [51, 63], 0.16],
-    [0.42, [56, 68], 0.18],
-    [0.42, [60, 72], 0.19],
-    [0.42, [63, 68], 0.16],
-    [0.42, [60, 65], 0.15],
-    [1.80, [49, 56, 61, 65, 73], 0.22]
-  ];
-
-  function ensureAudio() {
-    if (!ctx) {
-      ctx = new (window.AudioContext || window.webkitAudioContext)();
-      master = ctx.createGain();
-      master.gain.value = 0.001;
-
-      // Lush warm stereo shimmer delay (Impressionist concert hall feel)
-      const delayL = ctx.createDelay(1.0);
-      const delayR = ctx.createDelay(1.0);
-      delayL.delayTime.value = 0.34;
-      delayR.delayTime.value = 0.51;
-      const fbL = ctx.createGain(); fbL.gain.value = 0.28;
-      const fbR = ctx.createGain(); fbR.gain.value = 0.26;
-      const wet = ctx.createGain(); wet.gain.value = 0.36;
-      const lp = ctx.createBiquadFilter();
-      lp.type = "lowpass";
-      lp.frequency.value = 1800;
-
-      master.connect(ctx.destination);
-      master.connect(lp);
-      lp.connect(delayL);
-      lp.connect(delayR);
-      delayL.connect(fbL); fbL.connect(delayR);
-      delayR.connect(fbR); fbR.connect(delayL);
-      delayL.connect(wet);
-      delayR.connect(wet);
-      wet.connect(ctx.destination);
-    }
-    if (ctx.state === "suspended") ctx.resume();
-  }
-
-  function playPianoNote(midi, vel, startTime, holdSec) {
-    const freq = midiHz(midi);
-    const osc1 = ctx.createOscillator();
-    const osc2 = ctx.createOscillator();
-    const osc3 = ctx.createOscillator();
-    osc1.type = "sine";
-    osc2.type = "triangle";
-    osc3.type = "sine";
-    osc1.frequency.setValueAtTime(freq, startTime);
-    osc2.frequency.setValueAtTime(freq * 2, startTime);
-    osc3.frequency.setValueAtTime(freq * 3, startTime);
-
-    const g1 = ctx.createGain(); g1.gain.value = 0.72;
-    const g2 = ctx.createGain(); g2.gain.value = 0.20;
-    const g3 = ctx.createGain(); g3.gain.value = 0.06;
-
-    const filt = ctx.createBiquadFilter();
-    filt.type = "lowpass";
-    filt.frequency.setValueAtTime(Math.min(2400, freq * 4.5), startTime);
-    filt.frequency.exponentialRampToValueAtTime(Math.max(420, freq * 1.4), startTime + holdSec + 1.8);
-
-    const env = ctx.createGain();
-    env.gain.setValueAtTime(0.0001, startTime);
-    env.gain.linearRampToValueAtTime(vel, startTime + 0.035);
-    env.gain.exponentialRampToValueAtTime(vel * 0.38, startTime + holdSec * 0.75 + 0.4);
-    env.gain.exponentialRampToValueAtTime(0.0001, startTime + holdSec + 2.4);
-
-    osc1.connect(g1).connect(filt);
-    osc2.connect(g2).connect(filt);
-    osc3.connect(g3).connect(filt);
-    filt.connect(env).connect(master);
-
-    osc1.start(startTime); osc2.start(startTime); osc3.start(startTime);
-    const stopAt = startTime + holdSec + 2.55;
-    osc1.stop(stopAt); osc2.stop(stopAt); osc3.stop(stopAt);
-  }
-
-  function scheduleNext() {
-    if (!playing) return;
-    const [dur, notes, vel] = SCORE[stepIdx % SCORE.length];
-    const now = ctx.currentTime + 0.03;
-    notes.forEach((m, idx) => {
-      // Slight gentle arpeggiation roll like a live pianist
-      playPianoNote(m, vel * (idx === notes.length - 1 ? 1.0 : 0.72), now + idx * 0.045, dur * 1.15);
-    });
-    stepIdx = (stepIdx + 1) % SCORE.length;
-    timer = setTimeout(scheduleNext, dur * 1000);
-  }
-
-  const BASE_VOL = 0.17;   // Gentle ambient piano, always well below voice narration
-  const DUCK_VOL = 0.042;  // Soft whisper volume while speech narration is speaking
+  const audio = document.getElementById("bgmAudio");
+  const BASE_VOL = 0.24;   // Soft, warm background volume well below voice narration
+  const DUCK_VOL = 0.05;   // Whisper-quiet while voice narration speaks
   let ducked = false;
+  let fadeTimer = null;
+  let playing = false;
 
-  function applyGain(target, fadeSec = 0.5) {
-    if (!ctx || !master || !playing) return;
-    master.gain.cancelScheduledValues(ctx.currentTime);
-    master.gain.setValueAtTime(Math.max(0.0001, master.gain.value), ctx.currentTime);
-    master.gain.linearRampToValueAtTime(target, ctx.currentTime + fadeSec);
+  function fadeTo(target, durationMs = 450) {
+    if (fadeTimer) { clearInterval(fadeTimer); fadeTimer = null; }
+    const start = audio.volume;
+    const steps = 15;
+    const stepMs = Math.max(16, Math.floor(durationMs / steps));
+    let n = 0;
+    fadeTimer = setInterval(() => {
+      n++;
+      const v = start + (target - start) * (n / steps);
+      audio.volume = Math.max(0, Math.min(1, v));
+      if (n >= steps) {
+        clearInterval(fadeTimer);
+        fadeTimer = null;
+        if (target <= 0.001 && !playing) audio.pause();
+      }
+    }, stepMs);
   }
 
   return {
-    start() {
-      ensureAudio();
-      if (playing) return;
+    async start() {
       playing = true;
-      applyGain(ducked ? DUCK_VOL : BASE_VOL, 1.0);
-      scheduleNext();
+      audio.volume = 0.01;
+      try {
+        await audio.play();
+        fadeTo(ducked ? DUCK_VOL : BASE_VOL, 800);
+      } catch (e) {
+        playing = false;
+      }
     },
     stop() {
       playing = false;
-      if (timer) { clearTimeout(timer); timer = null; }
-      if (ctx && master) {
-        master.gain.cancelScheduledValues(ctx.currentTime);
-        master.gain.setValueAtTime(Math.max(0.0001, master.gain.value), ctx.currentTime);
-        master.gain.linearRampToValueAtTime(0.0001, ctx.currentTime + 0.65);
-      }
+      fadeTo(0, 450);
     },
     setDucked(isDucked) {
       ducked = isDucked;
-      if (playing) applyGain(ducked ? DUCK_VOL : BASE_VOL, isDucked ? 0.25 : 0.8);
+      if (playing && !audio.paused) {
+        fadeTo(ducked ? DUCK_VOL : BASE_VOL, isDucked ? 240 : 700);
+      }
     },
-    isPlaying() { return playing; }
+    isPlaying() { return playing && !audio.paused; }
   };
 })();
 
-// Background Full-Page Gentle Ripple Pond Canvas (#pondCanvas)
+// Background Full-Page Large-Ripple Pond Canvas (#pondCanvas)
 (() => {
   const canvas = document.getElementById("pondCanvas");
   const ctx = canvas.getContext("2d");
   let t = 0, W = 0, H = 0;
 
-  // Soft impressionist water reflections (very subtle, unhurried)
-  const reflections = Array.from({length: 28}, (_, i) => ({
+  const reflections = Array.from({length: 22}, (_, i) => ({
     x: (Math.sin(i * 17.3) * 0.5 + 0.5),
     y: (Math.cos(i * 23.1) * 0.5 + 0.5),
-    len: 34 + (i % 5) * 16,
-    h: 4.5 + (i % 3) * 2.2,
-    sp: 0.22 + (i % 4) * 0.08,
+    len: 36 + (i % 5) * 14,
+    h: 4 + (i % 3) * 2,
+    sp: 0.20 + (i % 4) * 0.07,
     ph: i * 1.1,
     col: i % 3 === 0 ? "#f3e2ae" : (i % 3 === 1 ? "#a4cbb8" : "#ecc1ca")
   }));
 
-  // Gentle organic concentric pond ripples blooming naturally across the water
+  // Larger, graceful concentric triple-ring pond ripples blooming naturally across the water
   const ambientRipples = Array.from({length: 7}, (_, i) => ({
-    x: 0.10 + ((i * 0.145) % 0.82),
-    y: 0.12 + ((i * 0.23) % 0.76),
+    x: 0.11 + ((i * 0.145) % 0.80),
+    y: 0.14 + ((i * 0.23) % 0.72),
     phase: i / 7,
-    maxR: 62 + (i % 3) * 24,
-    speed: 0.095 + (i % 4) * 0.018
+    maxR: 135 + (i % 3) * 42,
+    speed: 0.078 + (i % 4) * 0.015
   }));
 
   const lilies = Array.from({length: 12}, (_, i) => ({
     x: (Math.sin(i * 7.9 + 1) * 0.5 + 0.5),
     y: 0.12 + (i / 12) * 0.78,
-    r: 12 + (i % 4) * 4,
+    r: 13 + (i % 4) * 4,
     bloom: i % 2 === 0,
     petalCol: i % 3 === 0 ? "#fae2e7" : (i % 3 === 1 ? "#e8a5b2" : "#f7e8b8"),
     ph: i * 1.1
@@ -2018,8 +1902,9 @@ const ClairDeLune = (() => {
   const ripples = [];
   window.addEventListener("pointerdown", (e) => {
     if (e.target.closest("button, a, input, label, .book-viewport, .dlg")) return;
-    ripples.push({x: e.clientX, y: e.clientY, r: 10, a: 0.72, dr: 1.55});
-    ripples.push({x: e.clientX, y: e.clientY, r: 2,  a: 0.52, dr: 1.15});
+    ripples.push({x: e.clientX, y: e.clientY, r: 14, a: 0.78, dr: 2.2});
+    ripples.push({x: e.clientX, y: e.clientY, r: 4,  a: 0.58, dr: 1.65});
+    ripples.push({x: e.clientX, y: e.clientY, r: 1,  a: 0.38, dr: 1.15});
   });
 
   function resize() {
@@ -2043,12 +1928,12 @@ const ClairDeLune = (() => {
     ctx.fillStyle = g;
     ctx.fillRect(0, 0, W, H);
 
-    // 1. Subtle Soft Water Reflections (gentle breathing shimmer, no harsh stripes)
+    // 1. Subtle Soft Water Reflections
     reflections.forEach(rf => {
-      const pulse = 0.45 + 0.55 * Math.sin(t * 1.1 * rf.sp + rf.ph);
-      const rx = rf.x * W + Math.sin(t * 0.35 + rf.ph) * 14;
-      const ry = rf.y * H + Math.cos(t * 0.3 + rf.ph) * 4;
-      ctx.globalAlpha = (moonlightMode ? 0.14 : 0.10) * pulse;
+      const pulse = 0.45 + 0.55 * Math.sin(t * 1.0 * rf.sp + rf.ph);
+      const rx = rf.x * W + Math.sin(t * 0.32 + rf.ph) * 12;
+      const ry = rf.y * H + Math.cos(t * 0.28 + rf.ph) * 4;
+      ctx.globalAlpha = (moonlightMode ? 0.11 : 0.08) * pulse;
       ctx.fillStyle = rf.col;
       ctx.beginPath();
       ctx.ellipse(rx, ry, rf.len, rf.h, 0, 0, Math.PI * 2);
@@ -2079,27 +1964,29 @@ const ClairDeLune = (() => {
       }
     });
 
-    // 3. Natural Expanding Double-Ring Concentric Pond Ripples (calm, poetic ripple sensation!)
+    // 3. Wide, Serene Triple-Ring Concentric Pond Ripples
     ambientRipples.forEach(ar => {
       const prog = (t * ar.speed + ar.phase) % 1;
-      const alpha = Math.sin(prog * Math.PI) * (moonlightMode ? 0.40 : 0.28);
+      const alpha = Math.sin(prog * Math.PI) * (moonlightMode ? 0.48 : 0.38);
       const rx = ar.x * W;
       const ry = ar.y * H;
-      const r1 = 8 + prog * ar.maxR;
-      const r2 = Math.max(0, r1 - 16);
+      const r1 = 14 + prog * ar.maxR;
+      const r2 = Math.max(0, r1 - 28);
+      const r3 = Math.max(0, r1 - 54);
+      const rgb = moonlightMode ? "255, 246, 210" : "224, 245, 236";
       ctx.globalAlpha = 1;
-      ctx.strokeStyle = moonlightMode ? `rgba(255, 246, 210, ${alpha})` : `rgba(220, 242, 232, ${alpha})`;
-      ctx.lineWidth = 1.6;
-      ctx.beginPath();
-      ctx.ellipse(rx, ry, r1, r1 * 0.46, 0, 0, Math.PI * 2);
-      ctx.stroke();
-      if (r2 > 4) {
-        ctx.strokeStyle = moonlightMode ? `rgba(255, 246, 210, ${alpha * 0.62})` : `rgba(220, 242, 232, ${alpha * 0.62})`;
-        ctx.lineWidth = 1.1;
+      [
+        [r1, 2.2, alpha],
+        [r2, 1.5, alpha * 0.68],
+        [r3, 1.0, alpha * 0.42]
+      ].forEach(([rad, lw, a]) => {
+        if (rad <= 4) return;
+        ctx.strokeStyle = `rgba(${rgb}, ${a})`;
+        ctx.lineWidth = lw;
         ctx.beginPath();
-        ctx.ellipse(rx, ry, r2, r2 * 0.46, 0, 0, Math.PI * 2);
+        ctx.ellipse(rx, ry, rad, rad * 0.46, 0, 0, Math.PI * 2);
         ctx.stroke();
-      }
+      });
     });
 
     // 4. Interactive Click Water Ripples
@@ -2107,10 +1994,10 @@ const ClairDeLune = (() => {
     for (let i = ripples.length - 1; i >= 0; i--) {
       const rp = ripples[i];
       rp.r += rp.dr;
-      rp.a -= 0.009;
+      rp.a -= 0.0075;
       if (rp.a <= 0) { ripples.splice(i, 1); continue; }
       ctx.strokeStyle = `rgba(255, 244, 200, ${rp.a})`;
-      ctx.lineWidth = 1.9;
+      ctx.lineWidth = 2.2;
       ctx.beginPath();
       ctx.ellipse(rp.x, rp.y, rp.r, rp.r * 0.48, 0, 0, Math.PI * 2);
       ctx.stroke();
@@ -2150,45 +2037,35 @@ const ClairDeLune = (() => {
     const rect = dCanvas.getBoundingClientRect();
     const x = (e.clientX - rect.left) * (dCanvas.width / rect.width);
     const y = (e.clientY - rect.top) * (dCanvas.height / rect.height);
-    dRipples.push({x, y, r: 5, a: 0.85, dr: 1.45});
-    dRipples.push({x, y, r: 1, a: 0.60, dr: 1.05});
+    dRipples.push({x, y, r: 8, a: 0.90, dr: 2.0});
+    dRipples.push({x, y, r: 2, a: 0.65, dr: 1.4});
   });
 
   function drawDoorPainting() {
     const w = dCanvas.width, h = dCanvas.height;
     dCtx.clearRect(0, 0, w, h);
 
-    // Subtle soft water glints under the Japanese bridge
-    for (let i = 0; i < 8; i++) {
-      const py = h * (0.52 + (i / 8) * 0.42);
-      const shimmer = 0.4 + 0.6 * Math.sin(dt * 1.3 + i * 1.1);
-      const px = w * (0.16 + ((i * 0.21) % 0.68)) + Math.sin(dt * 0.6 + i) * 12;
-      dCtx.fillStyle = `rgba(255, 246, 210, ${0.20 * shimmer})`;
-      dCtx.beginPath();
-      dCtx.ellipse(px, py, 26 + (i % 3) * 12, 2.2, 0, 0, Math.PI * 2);
-      dCtx.fill();
-    }
-
-    // Prominent yet serene concentric double ripples across the Monet lily pond
-    for (let k = 0; k < 5; k++) {
-      const cycle = (dt * 0.22 + k * 0.20) % 1;
-      const alpha = Math.sin(cycle * Math.PI) * 0.62;
-      const rx = w * (0.18 + k * 0.16);
-      const ry = h * (0.58 + (k % 3) * 0.11);
-      const r1 = 6 + cycle * 46;
-      const r2 = Math.max(0, r1 - 12);
-      dCtx.strokeStyle = `rgba(255, 248, 224, ${alpha})`;
-      dCtx.lineWidth = 1.6;
-      dCtx.beginPath();
-      dCtx.ellipse(rx, ry, r1, r1 * 0.40, 0, 0, Math.PI * 2);
-      dCtx.stroke();
-      if (r2 > 3) {
-        dCtx.strokeStyle = `rgba(255, 248, 224, ${alpha * 0.55})`;
-        dCtx.lineWidth = 1.1;
+    // Wide, serene concentric triple ripples across the Monet lily pond
+    for (let k = 0; k < 4; k++) {
+      const cycle = (dt * 0.18 + k * 0.25) % 1;
+      const alpha = Math.sin(cycle * Math.PI) * 0.68;
+      const rx = w * (0.20 + k * 0.20);
+      const ry = h * (0.60 + (k % 2) * 0.14);
+      const r1 = 10 + cycle * 88;
+      const r2 = Math.max(0, r1 - 22);
+      const r3 = Math.max(0, r1 - 42);
+      [
+        [r1, 2.0, alpha],
+        [r2, 1.4, alpha * 0.65],
+        [r3, 0.9, alpha * 0.38]
+      ].forEach(([rad, lw, a]) => {
+        if (rad <= 3) return;
+        dCtx.strokeStyle = `rgba(255, 248, 224, ${a})`;
+        dCtx.lineWidth = lw;
         dCtx.beginPath();
-        dCtx.ellipse(rx, ry, r2, r2 * 0.40, 0, 0, Math.PI * 2);
+        dCtx.ellipse(rx, ry, rad, rad * 0.40, 0, 0, Math.PI * 2);
         dCtx.stroke();
-      }
+      });
     }
 
     // Gently drifting lotus petals across the Monet pond
@@ -2213,7 +2090,7 @@ const ClairDeLune = (() => {
       const fx = f.x * w + Math.sin(dt * 0.6 + f.ph) * 10;
       const fy = f.y * h + Math.cos(dt * 0.5 + f.ph) * 8;
       const rad = dCtx.createRadialGradient(fx, fy, 0, fx, fy, f.r * 4);
-      rad.addColorStop(0, `rgba(255, 246, 200, ${0.68 * glow})`);
+      rad.addColorStop(0, `rgba(255, 246, 200, ${0.62 * glow})`);
       rad.addColorStop(1, "rgba(255, 246, 200, 0)");
       dCtx.fillStyle = rad;
       dCtx.beginPath();
@@ -2224,10 +2101,10 @@ const ClairDeLune = (() => {
     // User click ripples on the Monet painting
     for (let i = dRipples.length - 1; i >= 0; i--) {
       const rp = dRipples[i];
-      rp.r += rp.dr; rp.a -= 0.015;
+      rp.r += rp.dr; rp.a -= 0.012;
       if (rp.a <= 0) { dRipples.splice(i, 1); continue; }
       dCtx.strokeStyle = `rgba(255, 248, 218, ${rp.a})`;
-      dCtx.lineWidth = 1.8;
+      dCtx.lineWidth = 2.0;
       dCtx.beginPath();
       dCtx.ellipse(rp.x, rp.y, rp.r, rp.r * 0.42, 0, 0, Math.PI * 2);
       dCtx.stroke();
@@ -2240,18 +2117,18 @@ const ClairDeLune = (() => {
   }
   drawDoorPainting();
 
-  // Button: click "水光流動・月光" to toggle vivid moonlit water-light + Debussy Clair de Lune music!
+  // Compact header button: click "♫ 月光" to toggle Debussy Clair de Lune music + pond ripples
   const btnPond = document.getElementById("btnPond");
   const stageBg = document.querySelector(".stage-bg");
-  btnPond.addEventListener("click", () => {
+  btnPond.addEventListener("click", async () => {
     if (!ClairDeLune.isPlaying()) {
       const wasRunning = waterAnimOn;
       waterAnimOn = true;
       moonlightMode = true;
       stageBg?.classList.remove("paused");
-      ClairDeLune.start();
       btnPond.setAttribute("aria-pressed", "true");
-      btnPond.textContent = "♫ 月光演奏中・水光開";
+      btnPond.textContent = "♫ 月光 開";
+      await ClairDeLune.start();
       if (!wasRunning) {
         draw();
         drawDoorPainting();
@@ -2262,7 +2139,7 @@ const ClairDeLune = (() => {
       waterAnimOn = false;
       stageBg?.classList.add("paused");
       btnPond.setAttribute("aria-pressed", "false");
-      btnPond.textContent = "♫ 水光流動・月光";
+      btnPond.textContent = "♫ 月光";
     }
   });
 })();
@@ -2303,7 +2180,7 @@ const btnSound = document.getElementById("btnSound");
 btnSound.addEventListener("click", () => {
   soundOn = !soundOn;
   btnSound.setAttribute("aria-pressed", String(soundOn));
-  btnSound.textContent = soundOn ? "翻頁聲 開" : "翻頁聲 關";
+  btnSound.textContent = soundOn ? "翻頁音" : "翻頁音 關";
   if (soundOn) playPageFlipSound();
 });
 
@@ -2326,7 +2203,7 @@ function speakText(text) {
 btnSpeak.addEventListener("click", () => {
   speakEnabled = !speakEnabled;
   btnSpeak.setAttribute("aria-pressed", String(speakEnabled));
-  btnSpeak.textContent = speakEnabled ? "朗讀 開" : "朗讀 關";
+  btnSpeak.textContent = speakEnabled ? "朗讀 開" : "朗讀";
   if (!speakEnabled && "speechSynthesis" in window) {
     window.speechSynthesis.cancel();
     ClairDeLune.setDucked(false);
