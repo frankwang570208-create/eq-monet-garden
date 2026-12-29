@@ -1422,9 +1422,8 @@ footer {
       <a href="#practice">家長練習</a>
     </nav>
     <div class="hd-ctl">
-      <button class="pill-btn" id="btnSound" aria-pressed="true" title="切換紙張翻頁音效">翻頁音</button>
       <button class="pill-btn" id="btnSpeak" aria-pressed="false" title="切換語音朗讀">朗讀</button>
-      <button class="pill-btn" id="btnPond" aria-pressed="false" title="播放或暫停德布西《月光》背景音樂與池塘漣漪">♫ 月光</button>
+      <button class="pill-btn" id="btnPond" aria-pressed="false" title="開啟池塘漣漪效果並播放德布西《月光》">水光流動</button>
     </div>
   </div>
 </header>
@@ -1459,7 +1458,7 @@ footer {
             歡迎來到・莫內荷花情緒花園
           </div>
           <div style="font-size:13.8px;opacity:.95;text-shadow:0 2px 8px rgba(0,0,0,.68);">
-            輕點橋下池水可盪起大片漣漪，按右上方「♫ 月光」播放德布西《月光》
+            輕點橋下池水可盪起大片漣漪，按右上方「水光流動」啟動漣漪與德布西《月光》
           </div>
           <a class="btn btn-pollen lobby-cta" href="#flipbook" id="lobbyBookBtn">📖 走上睡蓮橋・翻開書本</a>
         </div>
@@ -1775,11 +1774,10 @@ footer {
   </div>
 </footer>
 
-<!-- Real Debussy Clair de Lune Audio (Public Domain / CC BY 3.0 Wikimedia Commons) -->
-<audio id="bgmAudio" loop preload="none">
+<!-- Real Debussy Clair de Lune Audio hosted directly in this repo (CC BY 3.0) -->
+<audio id="bgmAudio" loop preload="auto">
+  <source src="./clair-de-lune.mp3" type="audio/mpeg" />
   <source src="https://upload.wikimedia.org/wikipedia/commons/transcoded/b/be/Clair_de_lune_(Claude_Debussy)_Suite_bergamasque.ogg/Clair_de_lune_(Claude_Debussy)_Suite_bergamasque.ogg.mp3" type="audio/mpeg" />
-  <source src="https://upload.wikimedia.org/wikipedia/commons/b/be/Clair_de_lune_(Claude_Debussy)_Suite_bergamasque.ogg" type="audio/ogg" />
-  <source src="https://upload.wikimedia.org/wikipedia/commons/transcoded/6/67/Clair_de_Lune_by_Claude_Debussy_(1905,_piano_solo).opus/Clair_de_Lune_by_Claude_Debussy_(1905,_piano_solo).opus.mp3" type="audio/mpeg" />
 </audio>
 
 <!-- MODAL -->
@@ -1810,7 +1808,7 @@ const GAME_RING_QS = [{"q": "1. 每星期看電視、打電玩或使用電腦的
 /* =========================================================
    1. GENTLE LARGE-RIPPLE MONET POND + LIVING DOOR PAINTING + REAL DEBUSSY CLAIR DE LUNE AUDIO
    ========================================================= */
-let waterAnimOn = !window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+let waterAnimOn = false;
 let moonlightMode = false;
 
 // Real Debussy "Clair de lune" Background Music Controller with Smart Narration Ducking
@@ -1964,8 +1962,8 @@ const ClairDeLune = (() => {
       }
     });
 
-    // 3. Wide, Serene Triple-Ring Concentric Pond Ripples
-    ambientRipples.forEach(ar => {
+    // 3. Wide, Serene Triple-Ring Concentric Pond Ripples (active when 水光流動 is ON)
+    if (waterAnimOn) ambientRipples.forEach(ar => {
       const prog = (t * ar.speed + ar.phase) % 1;
       const alpha = Math.sin(prog * Math.PI) * (moonlightMode ? 0.48 : 0.38);
       const rx = ar.x * W;
@@ -2045,8 +2043,8 @@ const ClairDeLune = (() => {
     const w = dCanvas.width, h = dCanvas.height;
     dCtx.clearRect(0, 0, w, h);
 
-    // Wide, serene concentric triple ripples across the Monet lily pond
-    for (let k = 0; k < 4; k++) {
+    // Wide, serene concentric triple ripples across the Monet lily pond (active when 水光流動 is ON)
+    if (waterAnimOn) for (let k = 0; k < 4; k++) {
       const cycle = (dt * 0.18 + k * 0.25) % 1;
       const alpha = Math.sin(cycle * Math.PI) * 0.68;
       const rx = w * (0.20 + k * 0.20);
@@ -2117,72 +2115,37 @@ const ClairDeLune = (() => {
   }
   drawDoorPainting();
 
-  // Compact header button: click "♫ 月光" to toggle Debussy Clair de Lune music + pond ripples
+  // Compact header button: click "水光流動" to start/stop large pond ripples + Debussy Clair de Lune
   const btnPond = document.getElementById("btnPond");
   const stageBg = document.querySelector(".stage-bg");
+  stageBg?.classList.add("paused");
   btnPond.addEventListener("click", async () => {
-    if (!ClairDeLune.isPlaying()) {
-      const wasRunning = waterAnimOn;
+    if (!waterAnimOn) {
       waterAnimOn = true;
       moonlightMode = true;
       stageBg?.classList.remove("paused");
       btnPond.setAttribute("aria-pressed", "true");
-      btnPond.textContent = "♫ 月光 開";
+      btnPond.textContent = "水光流動 開";
+      draw();
+      drawDoorPainting();
       await ClairDeLune.start();
-      if (!wasRunning) {
-        draw();
-        drawDoorPainting();
-      }
     } else {
-      moonlightMode = false;
-      ClairDeLune.stop();
       waterAnimOn = false;
+      moonlightMode = false;
       stageBg?.classList.add("paused");
+      ClairDeLune.stop();
       btnPond.setAttribute("aria-pressed", "false");
-      btnPond.textContent = "♫ 月光";
+      btnPond.textContent = "水光流動";
+      draw();
+      drawDoorPainting();
     }
   });
 })();
 
 /* =========================================================
-   2. WEB AUDIO PAPER-FLIP RUSTLE & WEB SPEECH
+   2. WEB SPEECH NARRATION (WITH AUTOMATIC MUSIC DUCKING)
    ========================================================= */
-let soundOn = true;
-let audioCtx = null;
-function playPageFlipSound() {
-  if (!soundOn) return;
-  try {
-    if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
-    if (audioCtx.state === "suspended") audioCtx.resume();
-    const dur = 0.22;
-    const buf = audioCtx.createBuffer(1, audioCtx.sampleRate * dur, audioCtx.sampleRate);
-    const data = buf.getChannelData(0);
-    for (let i = 0; i < data.length; i++) {
-      const env = Math.sin((i / data.length) * Math.PI);
-      data[i] = (Math.random() * 2 - 1) * env * 0.22;
-    }
-    const src = audioCtx.createBufferSource();
-    src.buffer = buf;
-    const filter = audioCtx.createBiquadFilter();
-    filter.type = "bandpass";
-    filter.frequency.setValueAtTime(1350, audioCtx.currentTime);
-    filter.frequency.exponentialRampToValueAtTime(580, audioCtx.currentTime + dur);
-    filter.Q.value = 1.1;
-    const gain = audioCtx.createGain();
-    gain.gain.setValueAtTime(0.30, audioCtx.currentTime);
-    gain.gain.exponentialRampToValueAtTime(0.01, audioCtx.currentTime + dur);
-    src.connect(filter).connect(gain).connect(audioCtx.destination);
-    src.start();
-  } catch (e) {}
-}
-
-const btnSound = document.getElementById("btnSound");
-btnSound.addEventListener("click", () => {
-  soundOn = !soundOn;
-  btnSound.setAttribute("aria-pressed", String(soundOn));
-  btnSound.textContent = soundOn ? "翻頁音" : "翻頁音 關";
-  if (soundOn) playPageFlipSound();
-});
+function playPageFlipSound() { /* silent by user preference */ }
 
 let speakEnabled = false;
 const btnSpeak = document.getElementById("btnSpeak");
