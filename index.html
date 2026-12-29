@@ -134,8 +134,8 @@ nav a:hover, nav a[aria-current="true"] {
 .pondband {
   background:
     radial-gradient(circle at 18% 20%, rgba(227, 154, 165, 0.14), transparent 45%),
-    radial-gradient(circle at 82% 80%, rgba(233, 196, 106, 0.14), transparent 48%),
-    linear-gradient(180deg, rgba(22, 48, 43, 0.54), rgba(28, 58, 51, 0.50));
+    radial-gradient(circle at 82% 80%, rgba(233, 196, 106, 0.12), transparent 48%),
+    linear-gradient(180deg, rgba(22, 48, 43, 0.68), rgba(28, 58, 51, 0.65));
   color: var(--on);
 }
 .linen {
@@ -400,12 +400,12 @@ nav a:hover, nav a[aria-current="true"] {
 .book-section {
   position: relative;
   background:
-    radial-gradient(ellipse at 50% 42%, rgba(246, 226, 165, 0.16), transparent 60%),
-    radial-gradient(circle at 12% 85%, rgba(227, 154, 165, 0.14), transparent 42%),
-    linear-gradient(180deg, rgba(20, 44, 39, 0.56), rgba(26, 54, 47, 0.54));
+    radial-gradient(ellipse at 50% 42%, rgba(246, 226, 165, 0.14), transparent 60%),
+    radial-gradient(circle at 12% 85%, rgba(227, 154, 165, 0.12), transparent 42%),
+    linear-gradient(180deg, rgba(20, 44, 39, 0.70), rgba(26, 54, 47, 0.68));
   color: var(--on);
-  border-top: 2px solid rgba(233, 196, 106, 0.48);
-  border-bottom: 2px solid rgba(233, 196, 106, 0.48);
+  border-top: 2px solid rgba(233, 196, 106, 0.45);
+  border-bottom: 2px solid rgba(233, 196, 106, 0.45);
 }
 .book-top-bar {
   display: flex;
@@ -1944,14 +1944,23 @@ const ClairDeLune = (() => {
     timer = setTimeout(scheduleNext, dur * 1000);
   }
 
+  const BASE_VOL = 0.17;   // Gentle ambient piano, always well below voice narration
+  const DUCK_VOL = 0.042;  // Soft whisper volume while speech narration is speaking
+  let ducked = false;
+
+  function applyGain(target, fadeSec = 0.5) {
+    if (!ctx || !master || !playing) return;
+    master.gain.cancelScheduledValues(ctx.currentTime);
+    master.gain.setValueAtTime(Math.max(0.0001, master.gain.value), ctx.currentTime);
+    master.gain.linearRampToValueAtTime(target, ctx.currentTime + fadeSec);
+  }
+
   return {
     start() {
       ensureAudio();
       if (playing) return;
       playing = true;
-      master.gain.cancelScheduledValues(ctx.currentTime);
-      master.gain.setValueAtTime(Math.max(0.001, master.gain.value), ctx.currentTime);
-      master.gain.linearRampToValueAtTime(0.52, ctx.currentTime + 1.1);
+      applyGain(ducked ? DUCK_VOL : BASE_VOL, 1.0);
       scheduleNext();
     },
     stop() {
@@ -1959,54 +1968,58 @@ const ClairDeLune = (() => {
       if (timer) { clearTimeout(timer); timer = null; }
       if (ctx && master) {
         master.gain.cancelScheduledValues(ctx.currentTime);
-        master.gain.setValueAtTime(master.gain.value, ctx.currentTime);
+        master.gain.setValueAtTime(Math.max(0.0001, master.gain.value), ctx.currentTime);
         master.gain.linearRampToValueAtTime(0.0001, ctx.currentTime + 0.65);
       }
+    },
+    setDucked(isDucked) {
+      ducked = isDucked;
+      if (playing) applyGain(ducked ? DUCK_VOL : BASE_VOL, isDucked ? 0.25 : 0.8);
     },
     isPlaying() { return playing; }
   };
 })();
 
-// Background Full-Page Vivid Water-Light Canvas (#pondCanvas)
+// Background Full-Page Gentle Ripple Pond Canvas (#pondCanvas)
 (() => {
   const canvas = document.getElementById("pondCanvas");
   const ctx = canvas.getContext("2d");
   let t = 0, W = 0, H = 0;
 
-  const waveBands = Array.from({length: 34}, (_, i) => ({
-    y: (i + 0.5) / 34,
-    amp: 5 + (i % 4) * 3,
-    freq: 0.006 + (i % 5) * 0.0018,
-    speed: 0.9 + (i % 6) * 0.28,
-    width: 10 + (i % 4) * 7,
-    col: i % 5 === 0 ? "#f7e3a1" : (i % 5 === 1 ? "#a7d4bf" : (i % 5 === 2 ? "#f2b8c3" : (i % 5 === 3 ? "#8ac4b3" : "#d8e6b3"))),
-    phase: i * 1.3
-  }));
-
-  const glints = Array.from({length: 75}, (_, i) => ({
+  // Soft impressionist water reflections (very subtle, unhurried)
+  const reflections = Array.from({length: 28}, (_, i) => ({
     x: (Math.sin(i * 17.3) * 0.5 + 0.5),
     y: (Math.cos(i * 23.1) * 0.5 + 0.5),
-    len: 26 + (i % 6) * 18,
-    h: 3.2 + (i % 3) * 1.8,
-    sp: 0.8 + (i % 5) * 0.35,
-    ph: i * 0.85,
-    gold: i % 3 !== 0
+    len: 34 + (i % 5) * 16,
+    h: 4.5 + (i % 3) * 2.2,
+    sp: 0.22 + (i % 4) * 0.08,
+    ph: i * 1.1,
+    col: i % 3 === 0 ? "#f3e2ae" : (i % 3 === 1 ? "#a4cbb8" : "#ecc1ca")
   }));
 
-  const lilies = Array.from({length: 16}, (_, i) => ({
+  // Gentle organic concentric pond ripples blooming naturally across the water
+  const ambientRipples = Array.from({length: 7}, (_, i) => ({
+    x: 0.10 + ((i * 0.145) % 0.82),
+    y: 0.12 + ((i * 0.23) % 0.76),
+    phase: i / 7,
+    maxR: 62 + (i % 3) * 24,
+    speed: 0.095 + (i % 4) * 0.018
+  }));
+
+  const lilies = Array.from({length: 12}, (_, i) => ({
     x: (Math.sin(i * 7.9 + 1) * 0.5 + 0.5),
-    y: 0.12 + (i / 16) * 0.82,
-    r: 13 + (i % 4) * 5,
+    y: 0.12 + (i / 12) * 0.78,
+    r: 12 + (i % 4) * 4,
     bloom: i % 2 === 0,
-    petalCol: i % 3 === 0 ? "#fde4e8" : (i % 3 === 1 ? "#eda6b3" : "#faebb8"),
+    petalCol: i % 3 === 0 ? "#fae2e7" : (i % 3 === 1 ? "#e8a5b2" : "#f7e8b8"),
     ph: i * 1.1
   }));
 
   const ripples = [];
   window.addEventListener("pointerdown", (e) => {
     if (e.target.closest("button, a, input, label, .book-viewport, .dlg")) return;
-    ripples.push({x: e.clientX, y: e.clientY, r: 8, a: 0.85});
-    ripples.push({x: e.clientX, y: e.clientY, r: 2, a: 0.65});
+    ripples.push({x: e.clientX, y: e.clientY, r: 10, a: 0.72, dr: 1.55});
+    ripples.push({x: e.clientX, y: e.clientY, r: 2,  a: 0.52, dr: 1.15});
   });
 
   function resize() {
@@ -2019,71 +2032,73 @@ const ClairDeLune = (() => {
   function draw() {
     const g = ctx.createLinearGradient(0, 0, 0, H);
     if (moonlightMode) {
-      g.addColorStop(0, "#19353c");
-      g.addColorStop(0.5, "#264d52");
-      g.addColorStop(1, "#162e33");
+      g.addColorStop(0, "#1a353b");
+      g.addColorStop(0.5, "#25494e");
+      g.addColorStop(1, "#172f34");
     } else {
-      g.addColorStop(0, "#1f3e37");
-      g.addColorStop(0.5, "#2f5d51");
-      g.addColorStop(1, "#1b3630");
+      g.addColorStop(0, "#1f3d36");
+      g.addColorStop(0.5, "#2b5449");
+      g.addColorStop(1, "#1b342e");
     }
     ctx.fillStyle = g;
     ctx.fillRect(0, 0, W, H);
 
-    // 1. Flowing Impressionist Water Light Bands (clearly visible horizontal motion!)
-    waveBands.forEach(wb => {
-      const baseY = wb.y * H;
-      ctx.save();
+    // 1. Subtle Soft Water Reflections (gentle breathing shimmer, no harsh stripes)
+    reflections.forEach(rf => {
+      const pulse = 0.45 + 0.55 * Math.sin(t * 1.1 * rf.sp + rf.ph);
+      const rx = rf.x * W + Math.sin(t * 0.35 + rf.ph) * 14;
+      const ry = rf.y * H + Math.cos(t * 0.3 + rf.ph) * 4;
+      ctx.globalAlpha = (moonlightMode ? 0.14 : 0.10) * pulse;
+      ctx.fillStyle = rf.col;
       ctx.beginPath();
-      const boost = moonlightMode ? 1.45 : 1.0;
-      ctx.strokeStyle = moonlightMode && wb.col === "#f7e3a1" ? "#fff4c7" : wb.col;
-      ctx.globalAlpha = moonlightMode ? 0.24 : 0.17;
-      ctx.lineWidth = wb.width;
-      ctx.lineCap = "round";
-      ctx.setLineDash([42, 26, 18, 32]);
-      ctx.lineDashOffset = -t * 36 * wb.speed * boost;
-      for (let x = -40; x <= W + 40; x += 48) {
-        const y = baseY + Math.sin(x * wb.freq + t * wb.speed + wb.phase) * wb.amp;
-        if (x === -40) ctx.moveTo(x, y);
-        else ctx.lineTo(x, y);
-      }
-      ctx.stroke();
-      ctx.restore();
-    });
-
-    // 2. Shimmering Sun/Moonlight Glints Dancing Across the Water
-    glints.forEach(gl => {
-      const shimmer = 0.5 + 0.5 * Math.sin(t * 2.4 * gl.sp + gl.ph);
-      const gx = ((gl.x * W + t * 22 * gl.sp) % (W + 120)) - 60;
-      const gy = gl.y * H + Math.sin(t * 1.6 + gl.ph) * 5;
-      ctx.globalAlpha = (moonlightMode ? 0.42 : 0.28) * shimmer;
-      ctx.fillStyle = gl.gold ? (moonlightMode ? "#fff6cc" : "#f7e19c") : "#d5f2ea";
-      ctx.beginPath();
-      ctx.ellipse(gx, gy, gl.len * (0.7 + 0.5 * shimmer), gl.h, 0, 0, Math.PI * 2);
+      ctx.ellipse(rx, ry, rf.len, rf.h, 0, 0, Math.PI * 2);
       ctx.fill();
     });
 
-    // 3. Gently Swaying Water Lilies
+    // 2. Softly Swaying Water Lilies
     lilies.forEach(l => {
-      const lx = l.x * W + Math.sin(t * 0.7 + l.ph) * 14;
-      const ly = l.y * H + Math.cos(t * 0.55 + l.ph) * 6;
-      ctx.globalAlpha = 0.36;
-      ctx.fillStyle = "#6c986a";
+      const lx = l.x * W + Math.sin(t * 0.42 + l.ph) * 8;
+      const ly = l.y * H + Math.cos(t * 0.36 + l.ph) * 4;
+      ctx.globalAlpha = 0.28;
+      ctx.fillStyle = "#6c966a";
       ctx.beginPath();
-      ctx.ellipse(lx, ly, l.r * 1.7, l.r * 0.65, 0, 0.2, Math.PI * 1.9);
+      ctx.ellipse(lx, ly, l.r * 1.65, l.r * 0.62, 0, 0.2, Math.PI * 1.9);
       ctx.fill();
       if (l.bloom) {
-        ctx.globalAlpha = 0.56;
+        ctx.globalAlpha = 0.42;
         ctx.fillStyle = l.petalCol;
         for (let p = -2; p <= 2; p++) {
           ctx.beginPath();
-          ctx.ellipse(lx + p * 4, ly - 3, 5.2, 9.5, p * 0.35, 0, Math.PI * 2);
+          ctx.ellipse(lx + p * 3.8, ly - 3, 4.8, 8.8, p * 0.35, 0, Math.PI * 2);
           ctx.fill();
         }
-        ctx.fillStyle = "#fce082";
+        ctx.fillStyle = "#f7dc84";
         ctx.beginPath();
-        ctx.arc(lx, ly - 2, 3.4, 0, Math.PI * 2);
+        ctx.arc(lx, ly - 2, 3.0, 0, Math.PI * 2);
         ctx.fill();
+      }
+    });
+
+    // 3. Natural Expanding Double-Ring Concentric Pond Ripples (calm, poetic ripple sensation!)
+    ambientRipples.forEach(ar => {
+      const prog = (t * ar.speed + ar.phase) % 1;
+      const alpha = Math.sin(prog * Math.PI) * (moonlightMode ? 0.40 : 0.28);
+      const rx = ar.x * W;
+      const ry = ar.y * H;
+      const r1 = 8 + prog * ar.maxR;
+      const r2 = Math.max(0, r1 - 16);
+      ctx.globalAlpha = 1;
+      ctx.strokeStyle = moonlightMode ? `rgba(255, 246, 210, ${alpha})` : `rgba(220, 242, 232, ${alpha})`;
+      ctx.lineWidth = 1.6;
+      ctx.beginPath();
+      ctx.ellipse(rx, ry, r1, r1 * 0.46, 0, 0, Math.PI * 2);
+      ctx.stroke();
+      if (r2 > 4) {
+        ctx.strokeStyle = moonlightMode ? `rgba(255, 246, 210, ${alpha * 0.62})` : `rgba(220, 242, 232, ${alpha * 0.62})`;
+        ctx.lineWidth = 1.1;
+        ctx.beginPath();
+        ctx.ellipse(rx, ry, r2, r2 * 0.46, 0, 0, Math.PI * 2);
+        ctx.stroke();
       }
     });
 
@@ -2091,18 +2106,18 @@ const ClairDeLune = (() => {
     ctx.globalAlpha = 1;
     for (let i = ripples.length - 1; i >= 0; i--) {
       const rp = ripples[i];
-      rp.r += 2.6;
-      rp.a -= 0.013;
+      rp.r += rp.dr;
+      rp.a -= 0.009;
       if (rp.a <= 0) { ripples.splice(i, 1); continue; }
-      ctx.strokeStyle = `rgba(255, 240, 186, ${rp.a})`;
-      ctx.lineWidth = 2.4;
+      ctx.strokeStyle = `rgba(255, 244, 200, ${rp.a})`;
+      ctx.lineWidth = 1.9;
       ctx.beginPath();
-      ctx.ellipse(rp.x, rp.y, rp.r, rp.r * 0.52, 0, 0, Math.PI * 2);
+      ctx.ellipse(rp.x, rp.y, rp.r, rp.r * 0.48, 0, 0, Math.PI * 2);
       ctx.stroke();
     }
 
     if (waterAnimOn) {
-      t += 0.022;
+      t += 0.016;
       requestAnimationFrame(draw);
     }
   }
@@ -2112,14 +2127,14 @@ const ClairDeLune = (() => {
   const dCanvas = document.getElementById("doorPondCanvas");
   const dCtx = dCanvas.getContext("2d");
   const dRipples = [];
-  const dPetals = Array.from({length: 14}, (_, i) => ({
-    x: Math.random(), y: 0.42 + Math.random() * 0.52,
-    s: 4 + (i % 3) * 2.2, sp: 0.0005 + (i % 4) * 0.00025,
+  const dPetals = Array.from({length: 9}, (_, i) => ({
+    x: Math.random(), y: 0.50 + Math.random() * 0.42,
+    s: 3.5 + (i % 3) * 1.6, sp: 0.00032 + (i % 4) * 0.00016,
     ph: i * 1.3, col: i % 2 === 0 ? "#fde2e7" : "#fff1c2"
   }));
-  const dFireflies = Array.from({length: 18}, (_, i) => ({
-    x: Math.random(), y: 0.06 + Math.random() * 0.60,
-    r: 1.8 + (i % 3) * 1.2, ph: i * 0.9
+  const dFireflies = Array.from({length: 10}, (_, i) => ({
+    x: Math.random(), y: 0.08 + Math.random() * 0.50,
+    r: 1.6 + (i % 3) * 1.0, ph: i * 0.9
   }));
   let dt = 0;
 
@@ -2135,82 +2150,91 @@ const ClairDeLune = (() => {
     const rect = dCanvas.getBoundingClientRect();
     const x = (e.clientX - rect.left) * (dCanvas.width / rect.width);
     const y = (e.clientY - rect.top) * (dCanvas.height / rect.height);
-    dRipples.push({x, y, r: 4, a: 0.95});
-    dRipples.push({x, y, r: 1, a: 0.70});
+    dRipples.push({x, y, r: 5, a: 0.85, dr: 1.45});
+    dRipples.push({x, y, r: 1, a: 0.60, dr: 1.05});
   });
 
   function drawDoorPainting() {
     const w = dCanvas.width, h = dCanvas.height;
     dCtx.clearRect(0, 0, w, h);
 
-    // Shimmering water-light ribbons over the lower half (pond below the Japanese bridge!)
-    for (let i = 0; i < 16; i++) {
-      const py = h * (0.48 + (i / 16) * 0.48);
-      const shimmer = 0.45 + 0.55 * Math.sin(dt * 2.2 + i * 0.9);
-      const px = ((i * 73 + dt * (24 + (i % 4) * 8)) % (w + 90)) - 45;
-      const len = 32 + (i % 5) * 16;
-      dCtx.fillStyle = i % 3 === 0 ? `rgba(255, 245, 200, ${0.42 * shimmer})` : `rgba(255, 224, 232, ${0.30 * shimmer})`;
+    // Subtle soft water glints under the Japanese bridge
+    for (let i = 0; i < 8; i++) {
+      const py = h * (0.52 + (i / 8) * 0.42);
+      const shimmer = 0.4 + 0.6 * Math.sin(dt * 1.3 + i * 1.1);
+      const px = w * (0.16 + ((i * 0.21) % 0.68)) + Math.sin(dt * 0.6 + i) * 12;
+      dCtx.fillStyle = `rgba(255, 246, 210, ${0.20 * shimmer})`;
       dCtx.beginPath();
-      dCtx.ellipse(px, py + Math.sin(dt * 1.8 + i) * 3, len, 2.6 + (i % 2), 0, 0, Math.PI * 2);
+      dCtx.ellipse(px, py, 26 + (i % 3) * 12, 2.2, 0, 0, Math.PI * 2);
       dCtx.fill();
     }
 
-    // Gentle concentric natural ripples around the water lilies
-    for (let k = 0; k < 3; k++) {
-      const cycle = (dt * 0.35 + k * 0.33) % 1;
-      const rx = w * (0.24 + k * 0.26);
-      const ry = h * (0.64 + (k % 2) * 0.14);
-      dCtx.strokeStyle = `rgba(255, 248, 220, ${(1 - cycle) * 0.55})`;
+    // Prominent yet serene concentric double ripples across the Monet lily pond
+    for (let k = 0; k < 5; k++) {
+      const cycle = (dt * 0.22 + k * 0.20) % 1;
+      const alpha = Math.sin(cycle * Math.PI) * 0.62;
+      const rx = w * (0.18 + k * 0.16);
+      const ry = h * (0.58 + (k % 3) * 0.11);
+      const r1 = 6 + cycle * 46;
+      const r2 = Math.max(0, r1 - 12);
+      dCtx.strokeStyle = `rgba(255, 248, 224, ${alpha})`;
       dCtx.lineWidth = 1.6;
       dCtx.beginPath();
-      dCtx.ellipse(rx, ry, 8 + cycle * 44, (8 + cycle * 44) * 0.42, 0, 0, Math.PI * 2);
+      dCtx.ellipse(rx, ry, r1, r1 * 0.40, 0, 0, Math.PI * 2);
       dCtx.stroke();
+      if (r2 > 3) {
+        dCtx.strokeStyle = `rgba(255, 248, 224, ${alpha * 0.55})`;
+        dCtx.lineWidth = 1.1;
+        dCtx.beginPath();
+        dCtx.ellipse(rx, ry, r2, r2 * 0.40, 0, 0, Math.PI * 2);
+        dCtx.stroke();
+      }
     }
 
-    // Drifting floating lotus petals across the Monet pond
+    // Gently drifting lotus petals across the Monet pond
     dPetals.forEach(p => {
       p.x = (p.x + p.sp) % 1.08;
       const x = (p.x - 0.04) * w;
-      const y = p.y * h + Math.sin(dt * 1.5 + p.ph) * 4;
+      const y = p.y * h + Math.sin(dt * 1.0 + p.ph) * 3;
       dCtx.save();
       dCtx.translate(x, y);
-      dCtx.rotate(Math.sin(dt + p.ph) * 0.4);
+      dCtx.rotate(Math.sin(dt * 0.7 + p.ph) * 0.35);
       dCtx.fillStyle = p.col;
-      dCtx.globalAlpha = 0.78;
+      dCtx.globalAlpha = 0.72;
       dCtx.beginPath();
-      dCtx.ellipse(0, 0, p.s * 1.3, p.s * 0.72, 0, 0, Math.PI * 2);
+      dCtx.ellipse(0, 0, p.s * 1.25, p.s * 0.7, 0, 0, Math.PI * 2);
       dCtx.fill();
       dCtx.restore();
     });
 
-    // Warm sunlit / moonlit willow light motes floating near the bridge & trees
+    // Soft sunlit willow light motes floating near the trees
     dFireflies.forEach(f => {
-      const glow = 0.35 + 0.65 * Math.sin(dt * 2.5 + f.ph);
-      const fx = f.x * w + Math.sin(dt * 0.9 + f.ph) * 14;
-      const fy = f.y * h + Math.cos(dt * 0.7 + f.ph) * 10;
-      const rad = dCtx.createRadialGradient(fx, fy, 0, fx, fy, f.r * 4.5);
-      rad.addColorStop(0, `rgba(255, 246, 198, ${0.85 * glow})`);
-      rad.addColorStop(1, "rgba(255, 246, 198, 0)");
+      const glow = 0.3 + 0.7 * Math.sin(dt * 1.6 + f.ph);
+      const fx = f.x * w + Math.sin(dt * 0.6 + f.ph) * 10;
+      const fy = f.y * h + Math.cos(dt * 0.5 + f.ph) * 8;
+      const rad = dCtx.createRadialGradient(fx, fy, 0, fx, fy, f.r * 4);
+      rad.addColorStop(0, `rgba(255, 246, 200, ${0.68 * glow})`);
+      rad.addColorStop(1, "rgba(255, 246, 200, 0)");
       dCtx.fillStyle = rad;
       dCtx.beginPath();
-      dCtx.arc(fx, fy, f.r * 4.5, 0, Math.PI * 2);
+      dCtx.arc(fx, fy, f.r * 4, 0, Math.PI * 2);
       dCtx.fill();
     });
 
     // User click ripples on the Monet painting
     for (let i = dRipples.length - 1; i >= 0; i--) {
       const rp = dRipples[i];
-      rp.r += 2.2; rp.a -= 0.02;
+      rp.r += rp.dr; rp.a -= 0.015;
       if (rp.a <= 0) { dRipples.splice(i, 1); continue; }
-      dCtx.strokeStyle = `rgba(255, 248, 210, ${rp.a})`;
-      dCtx.lineWidth = 2;
+      dCtx.strokeStyle = `rgba(255, 248, 218, ${rp.a})`;
+      dCtx.lineWidth = 1.8;
       dCtx.beginPath();
-      dCtx.ellipse(rp.x, rp.y, rp.r, rp.r * 0.45, 0, 0, Math.PI * 2);
+      dCtx.ellipse(rp.x, rp.y, rp.r, rp.r * 0.42, 0, 0, Math.PI * 2);
       dCtx.stroke();
     }
 
     if (waterAnimOn) {
-      dt += 0.025;
+      dt += 0.018;
       requestAnimationFrame(drawDoorPainting);
     }
   }
@@ -2291,13 +2315,22 @@ function speakText(text) {
   const u = new SpeechSynthesisUtterance(text);
   u.lang = "zh-TW";
   u.rate = 1.0;
+  u.volume = 1.0;
+  // Automatically duck background Clair de Lune music whenever voice narration speaks!
+  ClairDeLune.setDucked(true);
+  u.onstart = () => ClairDeLune.setDucked(true);
+  u.onend   = () => ClairDeLune.setDucked(false);
+  u.onerror = () => ClairDeLune.setDucked(false);
   window.speechSynthesis.speak(u);
 }
 btnSpeak.addEventListener("click", () => {
   speakEnabled = !speakEnabled;
   btnSpeak.setAttribute("aria-pressed", String(speakEnabled));
   btnSpeak.textContent = speakEnabled ? "朗讀 開" : "朗讀 關";
-  if (!speakEnabled && "speechSynthesis" in window) window.speechSynthesis.cancel();
+  if (!speakEnabled && "speechSynthesis" in window) {
+    window.speechSynthesis.cancel();
+    ClairDeLune.setDucked(false);
+  }
   else if (speakEnabled) speakText("歡迎來到莫內荷花情緒花園，您可以翻開立體書或體驗各項家長互動工具。");
 });
 
